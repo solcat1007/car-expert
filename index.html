@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>汽车故障诊断专家系统 · SOLCAT</title>
+<meta name="description" content="基于产生式规则的汽车故障诊断专家系统，正向链推理 + 置信度 + 完整推理轨迹。">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  :root{
+    --bg:#0b1020; --panel:#131b33; --panel2:#1a2542; --line:#2b3a63;
+    --text:#e8edff; --muted:#9aa8cc; --acc:#4dd0e1; --acc2:#7c5cff;
+    --warn:#ffb74d; --danger:#ff5d73; --ok:#5ee0a0;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1200px 600px at 15% -10%,#1b2a5e 0%,transparent 60%),radial-gradient(900px 500px at 100% 0%,#3a1d5e 0%,transparent 55%),var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.6;min-height:100vh}
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
+  header{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:22px}
+  h1{font-size:clamp(22px,4vw,36px);margin:0;letter-spacing:.5px}
+  h1 .em{background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--muted);font-size:13px;margin-top:6px}
+  .badge{display:inline-block;padding:4px 11px;border:1px solid var(--line);border-radius:999px;font-size:12px;color:var(--muted);background:var(--panel)}
+  .disclaimer{background:rgba(255,183,77,.09);border:1px solid rgba(255,183,77,.35);color:var(--warn);padding:9px 14px;border-radius:10px;font-size:13px;margin-bottom:20px}
+  .grid{display:grid;grid-template-columns:1.05fr .95fr;gap:20px}
+  @media(max-width:860px){.grid{grid-template-columns:1fr}}
+  .card{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:16px;padding:18px 20px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+  .card h2{font-size:16px;margin:0 0 14px;display:flex;align-items:center;gap:8px}
+  .card h2 .dot{width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 12px var(--acc)}
+  .group{margin-bottom:16px}
+  .group>label{display:block;font-size:12px;color:var(--muted);margin-bottom:8px;letter-spacing:.5px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{position:relative;border:1px solid var(--line);background:#0e1730;color:var(--muted);border-radius:9px;padding:7px 12px;font-size:13px;cursor:pointer;transition:.18s;user-select:none}
+  .chip:hover{border-color:var(--acc)}
+  .chip.on{background:linear-gradient(135deg,rgba(77,208,225,.2),rgba(124,92,255,.2));border-color:var(--acc);color:#fff;box-shadow:0 0 0 1px rgba(77,208,225,.2) inset}
+  select,input[type=number],input[type=text]{width:100%;background:#0e1730;border:1px solid var(--line);color:var(--text);border-radius:9px;padding:9px 11px;font-size:13px;outline:none}
+  select:focus,input:focus{border-color:var(--acc)}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+  button{cursor:pointer;border:none;border-radius:10px;padding:11px 20px;font-size:14px;font-weight:600;transition:.18s;font-family:inherit}
+  .primary{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#071024;box-shadow:0 6px 20px rgba(77,208,225,.25)}
+  .primary:hover{filter:brightness(1.12);transform:translateY(-1px)}
+  .ghost{background:transparent;border:1px solid var(--line);color:var(--muted)}
+  .ghost:hover{border-color:var(--acc);color:var(--text)}
+  .empty{color:var(--muted);font-size:13px;padding:26px;text-align:center;border:1px dashed var(--line);border-radius:12px}
+  .verdict{border-radius:14px;padding:16px;background:linear-gradient(135deg,rgba(124,92,255,.16),rgba(77,208,225,.08));border:1px solid var(--line);margin-bottom:14px}
+  .verdict .label{font-size:12px;color:var(--muted)}
+  .verdict .part{font-size:22px;font-weight:700;margin:4px 0 10px}
+  .bar{height:9px;border-radius:99px;background:#0b1226;overflow:hidden;margin:6px 0}
+  .bar>i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .8s cubic-bezier(.2,.8,.2,1)}
+  .pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .pill{font-size:12px;border-radius:99px;padding:4px 12px;border:1px solid var(--line);color:var(--muted)}
+  .pill.u-高{color:var(--danger);border-color:var(--danger);background:rgba(255,93,115,.1)}
+  .pill.u-中{color:var(--warn);border-color:var(--warn);background:rgba(255,183,77,.1)}
+  .pill.u-低{color:var(--ok);border-color:var(--ok);background:rgba(94,224,160,.1)}
+  .advice{list-style:none;padding:0;margin:10px 0 0}
+  .advice li{padding:9px 12px;border-left:2px solid var(--acc);background:#0e1730;border-radius:0 8px 8px 0;margin-bottom:7px;font-size:13px}
+  .advice li small{color:var(--muted);float:right}
+  .timeline{margin-top:8px;max-height:420px;overflow:auto;padding-right:6px}
+  .step{display:flex;gap:10px;padding:8px 10px;border-bottom:1px solid rgba(43,58,99,.5);font-size:12.5px;animation:fade .35s ease both}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .step .n{color:var(--acc);font-family:ui-monospace,monospace;flex:0 0 26px}
+  .step .k{flex:0 0 62px;font-size:11px;color:var(--muted)}
+  .step.fire{color:#cfe6ff}
+  .step.fire .k{color:var(--ok)}
+  .step.assert .k{color:var(--acc)}
+  .step.merge .k{color:var(--warn)}
+  .step.override .k{color:var(--danger)}
+  .egg-msg{margin-top:10px;padding:12px;border-radius:10px;border:1px dashed var(--warn);color:var(--warn);font-size:13px;display:none}
+  .egg-msg.show{display:block}
+  details{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+  summary{cursor:pointer;color:var(--muted);font-size:13px}
+  .rule-list{font-size:12px;color:var(--muted);max-height:300px;overflow:auto;margin-top:10px}
+  .rule-list div{padding:5px 0;border-bottom:1px solid rgba(43,58,99,.4)}
+  .rule-list b{color:var(--acc);font-family:ui-monospace,monospace}
+  footer{margin-top:34px;text-align:center;color:#5d6b91;font-size:12px}
+  body.dev .card{border-color:rgba(124,92,255,.6)}
+  #devBanner{display:none;position:fixed;inset:auto 16px 16px auto;z-index:99;background:#071024;border:1px solid var(--acc2);padding:12px 16px;border-radius:12px;font:12px ui-monospace,monospace;color:var(--acc);box-shadow:0 8px 30px rgba(0,0,0,.5)}
+  body.dev #devBanner{display:block}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>🚗 <span class="em">汽车故障诊断</span>专家系统</h1>
+      <div class="sub">产生式规则 · 正向链推理 · MYCIN 置信度 · 完整解释轨迹</div>
+    </div>
+    <div class="pills"><span class="badge" id="kbBadge">规则加载中…</span><span class="badge">SOLCAT ES v2.1</span></div>
+  </header>
+
+  <div class="disclaimer">⚠️ 免责声明：本系统仅用于科普与娱乐参考，不构成专业维修建议。涉及制动、电路、高温等高风险部件请务必咨询有资质的维修技师。</div>
+
+  <div class="grid">
+    <section class="card">
+      <h2><span class="dot"></span>观察事实 · 勾选症状</h2>
+
+      <div class="group">
+        <label>主要症状（点击选中）</label>
+        <div class="chips" id="symptoms"></div>
+      </div>
+
+      <div class="group">
+        <label>车辆状态与发生场景</label>
+        <div class="row">
+          <div><label style="font-size:11px">电瓶电压</label><select id="电瓶电压"><option value="">未知</option><option>正常</option><option>偏低</option></select></div>
+          <div><label style="font-size:11px">起动机声响</label><select id="起动机声响"><option value="">未知</option><option>有</option><option>无</option></select></div>
+          <div><label style="font-size:11px">冷却液液位</label><select id="冷却液液位"><option value="">未知</option><option>正常</option><option>偏低</option></select></div>
+          <div><label style="font-size:11px">冷却风扇</label><select id="风扇运转"><option value="">未知</option><option>是</option><option>否</option></select></div>
+          <div><label style="font-size:11px">刹车油液位</label><select id="刹车油液位"><option value="">未知</option><option>正常</option><option>偏低</option></select></div>
+          <div><label style="font-size:11px">空调风量</label><select id="空调风量"><option value="">未知</option><option>正常</option><option>小</option></select></div>
+          <div><label style="font-size:11px">压缩机运转</label><select id="压缩机运转"><option value="">未知</option><option>是</option><option>否</option></select></div>
+          <div><label style="font-size:11px">轮胎外观</label><select id="轮胎外观"><option value="">未知</option><option>正常</option><option>破损</option></select></div>
+          <div><label style="font-size:11px">变速箱类型</label><select id="变速箱类型"><option value="">未知</option><option>自动</option><option>手动</option></select></div>
+          <div><label style="font-size:11px">仪表电瓶灯</label><select id="仪表电瓶灯"><option value="">未知</option><option>亮</option><option>灭</option></select></div>
+          <div><label style="font-size:11px">其他灯光</label><select id="其他灯光"><option value="">未知</option><option>正常</option><option>异常</option></select></div>
+          <div><label style="font-size:11px">排气颜色</label><select id="排气颜色"><option value="">未知</option><option>正常</option><option>黑</option><option>白</option><option>蓝</option></select></div>
+          <div><label style="font-size:11px">车型</label><select id="车型"><option value="">未知</option><option>轿车</option><option>SUV</option><option>MPV</option><option>新能源</option></select></div>
+          <div><label style="font-size:11px">发生场景</label><select id="场景"><option value="">未知</option><option>冷车</option><option>热车</option><option>行驶中</option></select></div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="group" style="max-width:220px">
+          <label>行驶里程 (KM)</label>
+          <input type="number" id="里程" min="0" max="999999" placeholder="例如 85000">
+        </div>
+        <div class="group">
+          <label>彩蛋关键词（可选）</label>
+          <input type="text" id="彩蛋输入" placeholder="输入神秘关键词…">
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="primary" id="run">开始推理 →</button>
+        <button class="ghost" id="demo">载入演示样例</button>
+        <button class="ghost" id="clear">清空</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="dot"></span>推理结论</h2>
+      <div id="result"><div class="empty">选择症状后点击「开始推理」<br>系统将逐条触发规则并展示完整推理链</div></div>
+
+      <div class="group" style="margin-top:16px">
+        <label style="font-size:12px;color:var(--muted)">反向链演示 · 选择要证明的目标</label>
+        <div class="row">
+          <select id="goal"><option value="故障部件">故障部件</option><option value="紧急程度">紧急程度</option><option value="彩蛋结论">彩蛋结论</option></select>
+          <button class="ghost" id="backward">反向求证</button>
+        </div>
+        <div id="backResult" style="font-size:12px;color:var(--muted);margin-top:8px"></div>
+      </div>
+
+      <details>
+        <summary>查看知识库全部规则（<span id="ruleCount">0</span> 条）</summary>
+        <div class="rule-list" id="ruleList"></div>
+      </details>
+    </section>
+  </div>
+
+  <section class="card" style="margin-top:20px">
+    <h2><span class="dot"></span>推理轨迹 · 每一步规则触发</h2>
+    <div class="timeline" id="timeline"><div class="empty">推理开始后，这里会逐步显示规则触发、事实写入与置信度合并过程</div></div>
+    <div class="egg-msg" id="eggMsg"></div>
+  </section>
+
+  <footer>SOLCAT Expert Systems Lab · 推理，是一件很酷的事。<br>秘籍提示：↑ ↑ ↓ ↓ ← → ← → B A</footer>
+</div>
+<div id="devBanner"></div>
+
+<script src="engine.js"></script>
+<script>
+(function () {
+  'use strict';
+  var EE = window.EE;
+  var OP = EE.OP;
+  var kb = new EE.KnowledgeBase('汽车故障诊断专家系统', '症状→故障部件，基于 CF 的不确定性推理');
+  kb.egg = 'solcat引擎';
+
+  var c = EE.cond, a = EE.act;
+  function yes(k) { return c(k, OP.EQ, '是'); }
+  function r(id, name, conds, part, urgency, advice, cf, priority, desc) {
+    kb.add(EE.rule(id, name, conds, [
+      a('故障部件', part, 1.0, 'assert'),
+      a('紧急程度', urgency, 1.0, 'assert'),
+      a('建议', advice, 1.0, 'recommend')
+    ], { cf: cf, priority: priority || 0, desc: desc, tags: ['诊断', urgency] }));
+  }
+
+  // ===== 发动机系统 =====
+  r('ENG-01','起动机不运转',[yes('症状_无法启动'),c('电瓶电压',OP.EQ,'正常'),c('起动机声响',OP.EQ,'无')],'起动机 / 电磁开关','中','检查起动机保险与搭铁线；敲击测试起动机；必要时更换起动机总成。',0.93,8,'有电但起动机无反应');
+  r('ENG-02','电瓶亏电',[yes('症状_无法启动'),c('电瓶电压',OP.EQ,'偏低')],'蓄电池亏电','中','搭电启动；检测蓄电池健康度与发电机充电电压。',0.96,9,'电压偏低导致起动机无力');
+  r('ENG-03','冷车启动困难',[yes('症状_无法启动'),c('场景',OP.EQ,'冷车'),c('电瓶电压',OP.EQ,'正常')],'火花塞 / 点火线圈','低','检查火花塞电极间隙与积碳，测量点火线圈电阻。',0.82,5,'冷车点火能量不足');
+  r('ENG-04','怠速抖动积碳',[yes('症状_怠速抖动'),c('里程',OP.GT,60000)],'节气门 / 喷油嘴积碳','低','清洗节气门与喷油嘴；每 2 万公里做进气系统养护。',0.86,0,'高里程 + 怠速抖动');
+  r('ENG-05','加速无力',[yes('症状_加速无力'),c('里程',OP.GT,40000)],'空气滤清器堵塞','低','检查并更换空气滤芯；检查进气管路是否漏气。',0.78,0,'进气不足导致动力下降');
+  r('ENG-06','冷却液泄漏',[yes('症状_水温高'),c('冷却液液位',OP.EQ,'偏低')],'冷却系统泄漏','高','⚠ 立即停车降温！检查水管、水箱与水泵泄漏点。',0.97,12,'水温高伴随液位下降');
+  r('ENG-07','冷却风扇故障',[yes('症状_水温高'),c('风扇运转',OP.EQ,'否')],'冷却风扇 / 温控开关','高','⚠ 避免长时间怠速；检查风扇保险、温控开关与电机。',0.95,11,'散热风扇不工作');
+  r('ENG-08','排气冒黑烟',[c('排气颜色',OP.EQ,'黑')],'喷油嘴 / 混合气过浓','中','检查氧传感器与喷油嘴密封，读取故障码修正空燃比。',0.88,0,'燃烧不充分');
+  r('ENG-09','正时异响',[yes('症状_异响'),c('场景',OP.EQ,'冷车'),c('里程',OP.GT,80000)],'正时皮带 / 张紧轮','高','⚠ 尽快检修！正时皮带断裂会顶弯气门。',0.94,11,'高里程冷车异响');
+  r('ENG-10','发动机漏油',[yes('症状_漏油'),c('里程',OP.GT,100000)],'气门室盖垫 / 油底壳密封','中','查明渗漏点，更换密封垫；注意机油液位。',0.87,0,'高里程密封件老化');
+  r('ENG-11','烧机油',[c('排气颜色',OP.EQ,'蓝'),yes('症状_异味')],'活塞环 / 气门油封','中','检查机油消耗量，做缸压与曲轴箱通风测试。',0.90,0,'蓝烟 + 焦糊味');
+
+  // ===== 电气系统 =====
+  r('ELE-01','灯光变暗',[yes('症状_灯光暗'),c('电瓶电压',OP.EQ,'偏低')],'发电机 / 蓄电池','中','测量发动机运转时充电电压（应 13.8~14.5V）。',0.91,0,'供电不足导致灯光暗');
+  r('ELE-02','行驶中熄火',[yes('症状_行驶熄火'),c('仪表电瓶灯',OP.EQ,'亮')],'发电机故障','高','⚠ 电量耗尽后将无法点火，建议靠边停车呼叫救援。',0.96,12,'充电系统失效导致熄火');
+  r('ELE-03','喇叭不响',[yes('症状_喇叭不响'),c('其他灯光',OP.EQ,'正常')],'喇叭继电器 / 保险丝','低','先查喇叭保险丝与继电器，再测量喇叭本体电阻。',0.85,0,'局部电气故障');
+  r('ELE-04','大灯不亮',[yes('症状_大灯不亮'),c('其他灯光',OP.EQ,'正常')],'大灯灯泡 / 近光继电器','低','更换灯泡；若两侧均不亮，检查继电器与组合开关。',0.89,0,'单侧或双侧大灯失效');
+  r('ELE-05','转向灯快闪',[yes('症状_转向灯快闪')],'转向灯泡损坏','低','闪烁频率加倍通常是一侧灯泡烧毁，更换同规格灯泡。',0.94,0,'闪光器负载变化');
+
+  // ===== 制动系统 =====
+  r('BRK-01','刹车尖锐异响',[yes('症状_刹车异响')],'刹车片磨损','中','检查刹车片厚度（低于 3mm 必须更换）。',0.90,0,'磨损报警片摩擦声');
+  r('BRK-02','刹车发软泄漏',[yes('症状_刹车软'),c('刹车油液位',OP.EQ,'偏低')],'制动管路泄漏','高','⚠ 制动失效风险！检查油管、分泵与总泵泄漏，补液后排空气。',0.97,13,'液位下降说明存在泄漏');
+  r('BRK-03','刹车抖动',[yes('症状_刹车抖动'),c('场景',OP.EQ,'行驶中')],'刹车盘变形','中','测量刹车盘跳动量，轻微可光盘，超极限需更换。',0.88,0,'高速制动方向盘抖动');
+  r('BRK-04','制动主缸故障',[yes('症状_刹车软'),c('刹车油液位',OP.EQ,'正常')],'制动主缸 / 真空助力器','高','⚠ 立即检修！检查助力器真空管与总泵内漏。',0.96,13,'液位正常但踏板软');
+
+  // ===== 空调系统 =====
+  r('AC-01','空调不制冷',[yes('症状_空调不制冷'),c('空调风量',OP.EQ,'正常')],'制冷剂泄漏','低','检漏后抽真空并加注制冷剂。',0.86,0,'风量正常但不凉，多为缺氟');
+  r('AC-02','空调异味',[yes('症状_空调异味')],'空调滤芯 / 蒸发箱','低','更换空调滤芯，清洗蒸发箱与风道。',0.92,0,'霉菌滋生导致酸臭味');
+  r('AC-03','压缩机不工作',[yes('症状_空调不制冷'),c('压缩机运转',OP.EQ,'否')],'压缩机 / 电磁离合器','中','检查压缩机保险、离合器线圈与冷媒压力开关。',0.91,0,'压缩机未吸合');
+
+  r('AC-04','风量小且不制冷',[yes('症状_空调不制冷'),c('空调风量',OP.EQ,'小')],'蒸发器结冰 / 鼓风机故障','中','检查鼓风机电阻与蒸发器温度传感器，清理蒸发箱排水孔防止结冰。',0.83,0,'风量不足且制冷差');
+
+  // ===== 轮胎与底盘 =====
+  r('TIR-01','胎压报警',[yes('症状_胎压报警'),c('轮胎外观',OP.EQ,'正常')],'胎压传感器 / 慢漏气','中','逐一测量四轮胎压并补气；外观正常仍报警则检查传感器。',0.88,0,'外观无破损但报警');
+  r('TIR-02','高速行驶抖动',[yes('症状_行驶抖动'),c('场景',OP.EQ,'行驶中')],'轮胎动平衡失衡','中','做四轮动平衡，检查轮毂变形与轮胎磨损不均。',0.87,0,'特定速度区间抖动');
+  r('TIR-03','轮胎偏磨',[yes('症状_轮胎偏磨')],'四轮定位 / 悬挂','中','做四轮定位，检查减震器、摆臂胶套与球头间隙。',0.89,0,'异常磨损指向定位或悬挂');
+
+  // ===== 变速箱 =====
+  r('TRN-01','换挡顿挫',[yes('症状_换挡顿挫'),c('变速箱类型',OP.EQ,'自动')],'变速箱油 / 阀体','中','检查变速箱油液位与品质，按时换油。',0.85,0,'自动变速箱换挡冲击');
+  r('TRN-02','加速打滑',[yes('症状_加速打滑')],'离合器 / 变速箱打滑','高','⚠ 避免大油门继续行驶；检查离合器片与变速箱油压。',0.93,10,'转速上升而车速不升');
+  r('TRN-03','手动挡离合打滑',[yes('症状_加速打滑'),c('变速箱类型',OP.EQ,'手动')],'离合器片磨损','中','调整离合自由行程，必要时更换离合器三件套。',0.90,9,'手动挡特定故障');
+
+  // ===== 综合推理 =====
+  r('META-01','整车老化',[c('里程',OP.GT,150000),yes('症状_异响')],'整车多系统老化','中','建议做全面检测（底盘/动力/电气），评估大修或更换成本。',0.76,0,'高里程多系统异响');
+
+  // ===== 隐藏彩蛋规则 =====
+  kb.add(EE.rule('EGG-01','SOLCAT 引擎协议',[c('彩蛋输入',OP.CONTAINS,'solcat引擎')],[
+    a('彩蛋结论','🏁 SOLCAT 引擎协议已解锁：这台车装的是火箭发动机，故障码是 —— 一切都好，只是太快了。',1.0,'assert'),
+    a('建议','彩蛋已解锁：在控制台输入 SOLCAT-ES-2K26 查看完整署名。',1.0,'recommend')
+  ],{cf:0.99,priority:99,desc:'隐藏规则：输入「solcat引擎」解锁',tags:['彩蛋','隐藏']}));
+
+  // ===== UI =====
+  var SYMPTOMS = ['无法启动','怠速抖动','加速无力','水温高','异响','漏油','异味','刹车异响','刹车软','刹车抖动','空调不制冷','空调异味','胎压报警','行驶抖动','轮胎偏磨','换挡顿挫','加速打滑','灯光暗','大灯不亮','转向灯快闪','喇叭不响','行驶熄火'];
+  var CONTEXT = ['电瓶电压','起动机声响','冷却液液位','风扇运转','刹车油液位','空调风量','压缩机运转','轮胎外观','变速箱类型','仪表电瓶灯','其他灯光','排气颜色','车型','场景','里程','彩蛋输入'];
+
+  var symBox = document.getElementById('symptoms');
+  SYMPTOMS.forEach(function (s) {
+    var el = document.createElement('div');
+    el.className = 'chip'; el.textContent = s; el.dataset.key = '症状_' + s;
+    el.addEventListener('click', function () { el.classList.toggle('on'); });
+    symBox.appendChild(el);
+  });
+
+  document.getElementById('kbBadge').textContent = '已加载 ' + kb.rules.length + ' 条规则';
+  document.getElementById('ruleCount').textContent = kb.rules.length;
+  var rl = document.getElementById('ruleList');
+  kb.rules.forEach(function (r) {
+    var d = document.createElement('div');
+    d.innerHTML = '<b>[' + r.id + ']</b> ' + r.name + ' · CF ' + r.cf + (r.description ? ' · ' + r.description : '');
+    rl.appendChild(d);
+  });
+
+  function collectFacts() {
+    var facts = [];
+    Array.prototype.forEach.call(symBox.children, function (el) {
+      if (el.classList.contains('on')) facts.push(new EE.Fact(el.dataset.key, '是', 1.0, 'user'));
+    });
+    CONTEXT.forEach(function (key) {
+      var el = document.getElementById(key);
+      if (!el) return;
+      var v = el.value.trim();
+      if (!v) return;
+      if (key === '里程') v = Number(v);
+      facts.push(new EE.Fact(key === '彩蛋输入' ? '彩蛋输入' : key, v, 1.0, 'user'));
+    });
+    return facts;
+  }
+
+  function esc(s) { return String(s).replace(/[&<>]/g, function (m) { return ({'&':'&amp;','<':'&lt;','>':'&gt;'})[m]; }); }
+
+  function render(e, wm) {
+    var part = wm.get('故障部件');
+    var urgency = wm.get('紧急程度');
+    var advices = e.advice(wm);
+    var fired = e.explanation.steps.filter(function (s) { return s.kind === 'fire'; });
+    var egg = wm.get('彩蛋结论');
+    var html = '';
+    if (part) {
+      html += '<div class="verdict"><div class="label">最可能的故障部件</div><div class="part">' + esc(part.value) + '</div>' +
+              '<div class="bar"><i style="width:' + (part.cf * 100).toFixed(1) + '%"></i></div>' +
+              '<div class="label">置信度 ' + (part.cf * 100).toFixed(1) + '% · 由 ' + fired.length + ' 条规则共同推理</div>' +
+              '<div class="pills"><span class="pill u-' + esc(urgency ? urgency.value : '中') + '">紧急程度：' + esc(urgency ? urgency.value : '中') + '</span><span class="pill">策略：优先级冲突消解</span></div></div>';
+    }
+    if (egg) {
+      html += '<div class="verdict" style="border-color:var(--warn)"><div class="label">🥚 隐藏彩蛋</div><div style="font-size:15px;margin-top:6px">' + esc(egg.value) + '</div></div>';
+    }
+    if (advices.length) {
+      html += '<div class="label" style="font-size:12px;color:var(--muted)">维修建议</div><ul class="advice">';
+      advices.forEach(function (x) { html += '<li>' + esc(x.text) + '<small>' + (x.cf * 100).toFixed(0) + '%</small></li>'; });
+      html += '</ul>';
+    }
+    if (!html) html = '<div class="empty">没有足够事实触发任何规则，请补充症状。</div>';
+    document.getElementById('result').innerHTML = html;
+
+    if (egg) {
+      var em = document.getElementById('eggMsg');
+      em.textContent = egg.value; em.classList.add('show');
+    }
+
+    var tl = document.getElementById('timeline');
+    if (!e.explanation.steps.length) {
+      tl.innerHTML = '<div class="empty">暂无推理步骤</div>';
+    } else {
+      tl.innerHTML = e.explanation.steps.map(function (s, i) {
+        return '<div class="step ' + s.kind + '" style="animation-delay:' + Math.min(i * 25, 600) + 'ms">' +
+               '<span class="n">' + String(s.step).padStart(3, '0') + '</span>' +
+               '<span class="k">' + s.kind.toUpperCase() + '</span>' +
+               '<span>' + esc(s.message) + '</span></div>';
+      }).join('');
+    }
+  }
+
+  var engine = new EE.InferenceEngine(kb, { strategy: 'priority' });
+  // forward() 返回 Map；用闭包保存最近一次 WM
+  var lastWM = null;
+  function run2(facts) {
+    lastWM = engine.forward(facts);
+    render(engine, lastWM);
+    document.getElementById('backResult').textContent = '';
+  }
+
+  document.getElementById('run').addEventListener('click', function () { run2(collectFacts()); });
+  document.getElementById('demo').addEventListener('click', function () {
+    document.querySelectorAll('#symptoms .chip').forEach(function (el) { el.classList.remove('on'); });
+    ['无法启动','怠速抖动'].forEach(function (s) {
+      var el = symBox.querySelector('[data-key="症状_' + s + '"]'); if (el) el.classList.add('on');
+    });
+    document.getElementById('电瓶电压').value = '偏低';
+    document.getElementById('场景').value = '冷车';
+    document.getElementById('里程').value = '85000';
+    document.getElementById('冷却液液位').value = '';
+    document.getElementById('风扇运转').value = '';
+    run2(collectFacts());
+  });
+  document.getElementById('clear').addEventListener('click', function () {
+    document.querySelectorAll('#symptoms .chip').forEach(function (el) { el.classList.remove('on'); });
+    CONTEXT.forEach(function (key) { var el = document.getElementById(key); if (el) el.value = ''; });
+    document.getElementById('result').innerHTML = '<div class="empty">已清空，请重新选择症状。</div>';
+    document.getElementById('timeline').innerHTML = '<div class="empty">等待推理…</div>';
+  });
+  document.getElementById('backward').addEventListener('click', function () {
+    var goal = document.getElementById('goal').value;
+    var r = engine.backward(goal, collectFacts());
+    var steps = engine.explanation.steps.filter(function (s) { return s.kind === 'backward' || s.kind === 'conclusion'; });
+    var txt = '目标「' + goal + '」' + (r.proved ? '可证明' : '无法证明') + '；反向链共 ' + steps.length + ' 步。\n' +
+              steps.map(function (s) { return s.message; }).join('\n');
+    document.getElementById('backResult').textContent = txt;
+  });
+
+  // Konami 秘籍
+  var KONAMI = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+  var seq = [];
+  window.addEventListener('keydown', function (e) {
+    seq.push(e.key.length === 1 ? e.key.toLowerCase() : e.key);
+    if (seq.length > KONAMI.length) seq.shift();
+    if (seq.length === KONAMI.length && KONAMI.every(function (k, i) { return seq[i] === k; })) {
+      document.body.classList.add('dev');
+      document.getElementById('devBanner').textContent = 'DEV MODE UNLOCKED · SOLCAT-ES-2K26 · 规则引擎可视化已开启';
+    }
+  });
+
+  // 控制台署名
+  console.log('%c SOLCAT EXPERT SYSTEM ENGINE v2.1 ', 'background:#7c5cff;color:#fff;padding:4px 8px;border-radius:4px');
+  console.log('  汽车故障诊断专家系统 · ' + kb.rules.length + ' 条产生式规则');
+  console.log('  "推理，是一件很酷的事。" · 秘籍: ↑↑↓↓←→←→BA');
+})();
+</script>
+</body>
+</html>
