@@ -1,0 +1,13 @@
+{
+  "name": "汽车故障诊断专家系统",
+  "short_name": "汽车诊断ES",
+  "description": "基于产生式规则的汽车故障诊断专家系统 —— 仅供科普参考",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b1020",
+  "theme_color": "#4dd0e1",
+  "lang": "zh-CN",
+  "icons": [
+    { "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%23131b33'/%3E%3Ctext x='96' y='128' font-size='96' text-anchor='middle'%3E%F0%9F%9A%97%3C/text%3E%3C/svg%3E", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
