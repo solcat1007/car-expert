@@ -1,0 +1,1543 @@
+{
+  "name": "汽车故障诊断专家系统",
+  "description": "由症状、车型、里程与发生场景出发，用产生式规则推理故障部件、紧急程度与维修建议",
+  "version": "2.1",
+  "author": "SOLCAT Expert Systems Lab",
+  "rules": [
+    {
+      "id": "ENG-01",
+      "name": "起动机不运转",
+      "conditions": [
+        {
+          "key": "症状_无法启动",
+          "op": "==",
+          "value": "是",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "电瓶电压",
+          "op": "==",
+          "value": "正常",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "起动机声响",
+          "op": "==",
+          "value": "无",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "故障部件",
+          "value": "起动机 / 电磁开关",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "紧急程度",
+          "value": "中",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "建议_ENG-01",
+          "value": "检查起动机保险与搭铁线；敲击测试起动机；必要时更换起动机总成。",
+          "cf": 1.0,
+          "type": "recommend"
+        }
+      ],
+      "cf": 0.93,
+      "priority": 8,
+      "description": "有电但起动机无反应，典型起动机或电磁开关故障",
+      "enabled": true,
+      "tags": [
+        "诊断",
+        "中"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "ENG-02",
+      "name": "电瓶亏电",
+      "conditions": [
+        {
+          "key": "症状_无法启动",
+          "op": "==",
+          "value": "是",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "电瓶电压",
+          "op": "==",
+          "value": "偏低",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "故障部件",
+          "value": "蓄电池亏电",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "紧急程度",
+          "value": "中",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "建议_ENG-02",
+          "value": "搭电启动；检测蓄电池健康度与发电机充电电压；长期短途行驶建议跑高速充电。",
+          "cf": 1.0,
+          "type": "recommend"
+        }
+      ],
+      "cf": 0.96,
+      "priority": 9,
+      "description": "电压偏低导致起动机无力",
+      "enabled": true,
+      "tags": [
+        "诊断",
+        "中"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "ENG-03",
+      "name": "冷车启动困难",
+      "conditions": [
+        {
+          "key": "症状_无法启动",
+          "op": "==",
+          "value": "是",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "场景",
+          "op": "==",
+          "value": "冷车",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "电瓶电压",
+          "op": "==",
+          "value": "正常",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "故障部件",
+          "value": "火花塞 / 点火线圈",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "紧急程度",
+          "value": "低",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "建议_ENG-03",
+          "value": "检查火花塞电极间隙与积碳，测量点火线圈电阻，必要时更换。",
+          "cf": 1.0,
+          "type": "recommend"
+        }
+      ],
+      "cf": 0.82,
+      "priority": 5,
+      "description": "冷车点火能量不足",
+      "enabled": true,
+      "tags": [
+        "诊断",
+        "低"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "ENG-04",
+      "name": "怠速抖动积碳",
+      "conditions": [
+        {
+          "key": "症状_怠速抖动",
+          "op": "==",
+          "value": "是",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "里程",
+          "op": ">",
+          "value": 60000,
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "故障部件",
+          "value": "节气门 / 喷油嘴积碳",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "紧急程度",
+          "value": "低",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "建议_ENG-04",
+          "value": "清洗节气门与喷油嘴；检查怠速马达；每 2 万公里做一次进气系统养护。",
+          "cf": 1.0,
+          "type": "recommend"
+        }
+      ],
+      "cf": 0.86,
+      "priority": 0,
+      "description": "高里程 + 怠速抖动，多为积碳",
+      "enabled": true,
+      "tags": [
+        "诊断",
+        "低"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "ENG-05",
+      "name": "加速无力",
+      "conditions": [
+        {
+          "key": "症状_加速无力",
+          "op": "==",
+          "value": "是",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "里程",
+          "op": ">",
+          "value": 40000,
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "故障部件",
+          "value": "空气滤清器堵塞",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "紧急程度",
+          "value": "低",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "建议_ENG-05",
+          "value": "检查并更换空气滤芯；检查进气管路是否漏气。",
+          "cf": 1.0,
+          "type": "recommend"
+        }
+      ],
+      "cf": 0.78,
+      "priority": 0,
+      "description": "进气不足导致动力下降",
+      "enabled": true,
+      "tags": [
+        "诊断",
+        "低"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "ENG-06",
+      "name": "冷却液泄漏",
+      "conditions": [
+        {
+          "key": "症状_水温高",
+          "op": "==",
+          "value": "是",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "冷却液液位",
+          "op": "==",
+          "value": "偏低",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "故障部件",
+          "value": "冷却系统泄漏",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "紧急程度",
+          "value": "高",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "建议_ENG-06",
+          "value": "⚠ 立即停车降温！检查水管、水箱与水泵泄漏点，补加同型号冷却液后低速驶往维修点。",
+          "cf": 1.0,
+          "type": "recommend"
+        }
+      ],
+      "cf": 0.97,
+      "priority": 12,
+      "description": "水温高伴随液位下降，存在泄漏",
+      "enabled": true,
+      "tags": [
+        "高",
+        "诊断"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "ENG-07",
+      "name": "冷却风扇故障",
+      "conditions": [
+        {
+          "key": "症状_水温高",
+          "op": "==",
+          "value": "是",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "风扇运转",
+          "op": "==",
+          "value": "否",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "故障部件",
+          "value": "冷却风扇 / 温控开关",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "紧急程度",
+          "value": "高",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "建议_ENG-07",
+          "value": "⚠ 避免长时间怠速；检查风扇保险、温控开关与风扇电机。",
+          "cf": 1.0,
+          "type": "recommend"
+        }
+      ],
+      "cf": 0.95,
+      "priority": 11,
+      "description": "散热风扇不工作",
+      "enabled": true,
+      "tags": [
+        "高",
+        "诊断"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "ENG-08",
+      "name": "排气冒黑烟",
+      "conditions": [
+        {
+          "key": "排气颜色",
+          "op": "==",
+          "value": "黑",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "故障部件",
+          "value": "喷油嘴 / 混合气过浓",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "紧急程度",
+          "value": "中",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "建议_ENG-08",
+          "value": "检查氧传感器与喷油嘴密封，读取故障码修正空燃比。",
+          "cf": 1.0,
+          "type": "recommend"
+        }
+      ],
+      "cf": 0.88,
+      "priority": 0,
+      "description": "燃烧不充分",
+      "enabled": true,
+      "tags": [
+        "诊断",
+        "中"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "ENG-09",
+      "name": "正时异响",
+      "conditions": [
+        {
+          "key": "症状_异响",
+          "op": "==",
+          "value": "是",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "场景",
+          "op": "==",
+          "value": "冷车",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "里程",
+          "op": ">",
+          "value": 80000,
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "故障部件",
+          "value": "正时皮带 / 张紧轮",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "紧急程度",
+          "value": "高",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "建议_ENG-09",
+          "value": "⚠ 尽快检修！正时皮带断裂会顶弯气门，建议按保养手册周期预防性更换。",
+          "cf": 1.0,
+          "type": "recommend"
+        }
+      ],
+      "cf": 0.94,
+      "priority": 11,
+      "description": "高里程冷车异响需警惕正时系统",
+      "enabled": true,
+      "tags": [
+        "高",
+        "诊断"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "ENG-10",
+      "name": "发动机漏油",
+      "conditions": [
+        {
+          "key": "症状_漏油",
+          "op": "==",
+          "value": "是",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "里程",
+          "op": ">",
+          "value": 100000,
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "故障部件",
+          "value": "气门室盖垫 / 油底壳密封",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "紧急程度",
+          "value": "中",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "建议_ENG-10",
+          "value": "查明渗漏点，更换密封垫；注意机油液位，避免缺油运行。",
+          "cf": 1.0,
+          "type": "recommend"
+        }
+      ],
+      "cf": 0.87,
+      "priority": 0,
+      "description": "高里程密封件老化",
+      "enabled": true,
+      "tags": [
+        "诊断",
+        "中"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "ENG-11",
+      "name": "烧机油",
+      "conditions": [
+        {
+          "key": "排气颜色",
+          "op": "==",
+          "value": "蓝",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "症状_异味",
+          "op": "==",
+          "value": "是",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "故障部件",
+          "value": "活塞环 / 气门油封",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "紧急程度",
+          "value": "中",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "建议_ENG-11",
+          "value": "检查机油消耗量，做缸压与曲轴箱通风测试，必要时大修。",
+          "cf": 1.0,
+          "type": "recommend"
+        }
+      ],
+      "cf": 0.9,
+      "priority": 0,
+      "description": "蓝烟 + 焦糊味提示机油参与燃烧",
+      "enabled": true,
+      "tags": [
+        "诊断",
+        "中"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "ELE-01",
+      "name": "灯光变暗",
+      "conditions": [
+        {
+          "key": "症状_灯光暗",
+          "op": "==",
+          "value": "是",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "电瓶电压",
+          "op": "==",
+          "value": "偏低",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "故障部件",
+          "value": "发电机 / 蓄电池",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "紧急程度",
+          "value": "中",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "建议_ELE-01",
+          "value": "测量发动机运转时充电电压（应 13.8~14.5V），检查发电机皮带与碳刷。",
+          "cf": 1.0,
+          "type": "recommend"
+        }
+      ],
+      "cf": 0.91,
+      "priority": 0,
+      "description": "供电不足导致灯光暗",
+      "enabled": true,
+      "tags": [
+        "诊断",
+        "中"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "ELE-02",
+      "name": "行驶中熄火",
+      "conditions": [
+        {
+          "key": "症状_行驶熄火",
+          "op": "==",
+          "value": "是",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "仪表电瓶灯",
+          "op": "==",
+          "value": "亮",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "故障部件",
+          "value": "发电机故障",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "紧急程度",
+          "value": "高",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "建议_ELE-02",
+          "value": "⚠ 电量耗尽后将无法点火，建议靠边停车呼叫救援；检测发电机输出。",
+          "cf": 1.0,
+          "type": "recommend"
+        }
+      ],
+      "cf": 0.96,
+      "priority": 12,
+      "description": "充电系统失效导致熄火",
+      "enabled": true,
+      "tags": [
+        "高",
+        "诊断"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "ELE-03",
+      "name": "喇叭不响",
+      "conditions": [
+        {
+          "key": "症状_喇叭不响",
+          "op": "==",
+          "value": "是",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "其他灯光",
+          "op": "==",
+          "value": "正常",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "故障部件",
+          "value": "喇叭继电器 / 保险丝",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "紧急程度",
+          "value": "低",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "建议_ELE-03",
+          "value": "先查喇叭保险丝与继电器，再测量喇叭本体电阻。",
+          "cf": 1.0,
+          "type": "recommend"
+        }
+      ],
+      "cf": 0.85,
+      "priority": 0,
+      "description": "局部电气故障",
+      "enabled": true,
+      "tags": [
+        "诊断",
+        "低"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "ELE-04",
+      "name": "大灯不亮",
+      "conditions": [
+        {
+          "key": "症状_大灯不亮",
+          "op": "==",
+          "value": "是",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "其他灯光",
+          "op": "==",
+          "value": "正常",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "故障部件",
+          "value": "大灯灯泡 / 近光继电器",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "紧急程度",
+          "value": "低",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "建议_ELE-04",
+          "value": "更换灯泡；若两侧均不亮，重点检查继电器与组合开关。",
+          "cf": 1.0,
+          "type": "recommend"
+        }
+      ],
+      "cf": 0.89,
+      "priority": 0,
+      "description": "单侧或双侧大灯失效",
+      "enabled": true,
+      "tags": [
+        "诊断",
+        "低"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "ELE-05",
+      "name": "转向灯快闪",
+      "conditions": [
+        {
+          "key": "症状_转向灯快闪",
+          "op": "==",
+          "value": "是",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "故障部件",
+          "value": "转向灯泡损坏",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "紧急程度",
+          "value": "低",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "建议_ELE-05",
+          "value": "闪烁频率加倍通常是因为一侧灯泡烧毁，更换同规格灯泡。",
+          "cf": 1.0,
+          "type": "recommend"
+        }
+      ],
+      "cf": 0.94,
+      "priority": 0,
+      "description": "闪光器负载变化",
+      "enabled": true,
+      "tags": [
+        "诊断",
+        "低"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "BRK-01",
+      "name": "刹车尖锐异响",
+      "conditions": [
+        {
+          "key": "症状_刹车异响",
+          "op": "==",
+          "value": "是",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "故障部件",
+          "value": "刹车片磨损",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "紧急程度",
+          "value": "中",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "建议_BRK-01",
+          "value": "检查刹车片厚度（低于 3mm 必须更换），同时检查刹车盘磨损沟槽。",
+          "cf": 1.0,
+          "type": "recommend"
+        }
+      ],
+      "cf": 0.9,
+      "priority": 0,
+      "description": "磨损报警片摩擦声",
+      "enabled": true,
+      "tags": [
+        "诊断",
+        "中"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "BRK-02",
+      "name": "刹车发软",
+      "conditions": [
+        {
+          "key": "症状_刹车软",
+          "op": "==",
+          "value": "是",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "刹车油液位",
+          "op": "==",
+          "value": "偏低",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "故障部件",
+          "value": "制动管路泄漏",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "紧急程度",
+          "value": "高",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "建议_BRK-02",
+          "value": "⚠ 制动失效风险！检查油管、分泵与总泵泄漏，补液后排空气，勿继续高速行驶。",
+          "cf": 1.0,
+          "type": "recommend"
+        }
+      ],
+      "cf": 0.97,
+      "priority": 13,
+      "description": "液位下降说明存在泄漏",
+      "enabled": true,
+      "tags": [
+        "高",
+        "诊断"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "BRK-03",
+      "name": "刹车抖动",
+      "conditions": [
+        {
+          "key": "症状_刹车抖动",
+          "op": "==",
+          "value": "是",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "场景",
+          "op": "==",
+          "value": "行驶中",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "故障部件",
+          "value": "刹车盘变形",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "紧急程度",
+          "value": "中",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "建议_BRK-03",
+          "value": "测量刹车盘跳动量，轻微可光盘，超过极限需更换刹车盘。",
+          "cf": 1.0,
+          "type": "recommend"
+        }
+      ],
+      "cf": 0.88,
+      "priority": 0,
+      "description": "高速制动方向盘抖动",
+      "enabled": true,
+      "tags": [
+        "诊断",
+        "中"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "BRK-04",
+      "name": "制动主缸故障",
+      "conditions": [
+        {
+          "key": "症状_刹车软",
+          "op": "==",
+          "value": "是",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "刹车油液位",
+          "op": "==",
+          "value": "正常",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "故障部件",
+          "value": "制动主缸 / 真空助力器",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "紧急程度",
+          "value": "高",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "建议_BRK-04",
+          "value": "⚠ 立即检修！检查助力器真空管与总泵内漏，切勿继续长距离驾驶。",
+          "cf": 1.0,
+          "type": "recommend"
+        }
+      ],
+      "cf": 0.96,
+      "priority": 13,
+      "description": "液位正常但踏板软，提示主缸或助力器问题",
+      "enabled": true,
+      "tags": [
+        "高",
+        "诊断"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "AC-01",
+      "name": "空调不制冷",
+      "conditions": [
+        {
+          "key": "症状_空调不制冷",
+          "op": "==",
+          "value": "是",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "空调风量",
+          "op": "==",
+          "value": "正常",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "故障部件",
+          "value": "制冷剂泄漏",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "紧急程度",
+          "value": "低",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "建议_AC-01",
+          "value": "检漏后抽真空并加注制冷剂；注意冷冻油型号与加注量。",
+          "cf": 1.0,
+          "type": "recommend"
+        }
+      ],
+      "cf": 0.86,
+      "priority": 0,
+      "description": "风量正常但不凉，多为缺氟",
+      "enabled": true,
+      "tags": [
+        "诊断",
+        "低"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "AC-02",
+      "name": "空调异味",
+      "conditions": [
+        {
+          "key": "症状_空调异味",
+          "op": "==",
+          "value": "是",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "故障部件",
+          "value": "空调滤芯 / 蒸发箱",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "紧急程度",
+          "value": "低",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "建议_AC-02",
+          "value": "更换空调滤芯，清洗蒸发箱与风道；停车前提前关制冷吹干风道。",
+          "cf": 1.0,
+          "type": "recommend"
+        }
+      ],
+      "cf": 0.92,
+      "priority": 0,
+      "description": "霉菌滋生导致酸臭味",
+      "enabled": true,
+      "tags": [
+        "诊断",
+        "低"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "AC-03",
+      "name": "压缩机不工作",
+      "conditions": [
+        {
+          "key": "症状_空调不制冷",
+          "op": "==",
+          "value": "是",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "压缩机运转",
+          "op": "==",
+          "value": "否",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "故障部件",
+          "value": "压缩机 / 电磁离合器",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "紧急程度",
+          "value": "中",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "建议_AC-03",
+          "value": "检查压缩机保险、离合器线圈与冷媒压力开关。",
+          "cf": 1.0,
+          "type": "recommend"
+        }
+      ],
+      "cf": 0.91,
+      "priority": 0,
+      "description": "压缩机未吸合",
+      "enabled": true,
+      "tags": [
+        "诊断",
+        "中"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "AC-04",
+      "name": "风量小且不制冷",
+      "conditions": [
+        {
+          "key": "症状_空调不制冷",
+          "op": "==",
+          "value": "是",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "空调风量",
+          "op": "==",
+          "value": "小",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "故障部件",
+          "value": "蒸发器结冰 / 鼓风机故障",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "紧急程度",
+          "value": "中",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "建议_AC-04",
+          "value": "检查鼓风机电阻与蒸发器温度传感器，清理蒸发箱排水孔防止结冰。",
+          "cf": 1.0,
+          "type": "recommend"
+        }
+      ],
+      "cf": 0.83,
+      "priority": 0,
+      "description": "风量不足且制冷差",
+      "enabled": true,
+      "tags": [
+        "诊断",
+        "中"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "TIR-01",
+      "name": "胎压报警",
+      "conditions": [
+        {
+          "key": "症状_胎压报警",
+          "op": "==",
+          "value": "是",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "轮胎外观",
+          "op": "==",
+          "value": "正常",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "故障部件",
+          "value": "胎压传感器 / 慢漏气",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "紧急程度",
+          "value": "中",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "建议_TIR-01",
+          "value": "逐一测量四轮胎压并补气；若外观正常仍报警，检查传感器电池。",
+          "cf": 1.0,
+          "type": "recommend"
+        }
+      ],
+      "cf": 0.88,
+      "priority": 0,
+      "description": "外观无破损但报警",
+      "enabled": true,
+      "tags": [
+        "诊断",
+        "中"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "TIR-02",
+      "name": "高速行驶抖动",
+      "conditions": [
+        {
+          "key": "症状_行驶抖动",
+          "op": "==",
+          "value": "是",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "场景",
+          "op": "==",
+          "value": "行驶中",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "故障部件",
+          "value": "轮胎动平衡失衡",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "紧急程度",
+          "value": "中",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "建议_TIR-02",
+          "value": "做四轮动平衡，检查轮毂变形与轮胎磨损不均。",
+          "cf": 1.0,
+          "type": "recommend"
+        }
+      ],
+      "cf": 0.87,
+      "priority": 0,
+      "description": "特定速度区间抖动",
+      "enabled": true,
+      "tags": [
+        "诊断",
+        "中"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "TIR-03",
+      "name": "轮胎偏磨",
+      "conditions": [
+        {
+          "key": "症状_轮胎偏磨",
+          "op": "==",
+          "value": "是",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "故障部件",
+          "value": "四轮定位 / 悬挂",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "紧急程度",
+          "value": "中",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "建议_TIR-03",
+          "value": "做四轮定位，检查减震器、摆臂胶套与球头间隙。",
+          "cf": 1.0,
+          "type": "recommend"
+        }
+      ],
+      "cf": 0.89,
+      "priority": 0,
+      "description": "异常磨损指向定位或悬挂",
+      "enabled": true,
+      "tags": [
+        "诊断",
+        "中"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "TRN-01",
+      "name": "换挡顿挫",
+      "conditions": [
+        {
+          "key": "症状_换挡顿挫",
+          "op": "==",
+          "value": "是",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "变速箱类型",
+          "op": "==",
+          "value": "自动",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "故障部件",
+          "value": "变速箱油 / 阀体",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "紧急程度",
+          "value": "中",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "建议_TRN-01",
+          "value": "检查变速箱油液位与品质，按时换油；严重顿挫需检测阀体电磁阀。",
+          "cf": 1.0,
+          "type": "recommend"
+        }
+      ],
+      "cf": 0.85,
+      "priority": 0,
+      "description": "自动变速箱换挡冲击",
+      "enabled": true,
+      "tags": [
+        "诊断",
+        "中"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "TRN-02",
+      "name": "加速打滑",
+      "conditions": [
+        {
+          "key": "症状_加速打滑",
+          "op": "==",
+          "value": "是",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "故障部件",
+          "value": "离合器 / 变速箱打滑",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "紧急程度",
+          "value": "高",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "建议_TRN-02",
+          "value": "⚠ 避免大油门继续行驶；检查离合器片与变速箱油压。",
+          "cf": 1.0,
+          "type": "recommend"
+        }
+      ],
+      "cf": 0.93,
+      "priority": 10,
+      "description": "转速上升而车速不升",
+      "enabled": true,
+      "tags": [
+        "高",
+        "诊断"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "TRN-03",
+      "name": "手动挡离合打滑",
+      "conditions": [
+        {
+          "key": "症状_加速打滑",
+          "op": "==",
+          "value": "是",
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "变速箱类型",
+          "op": "==",
+          "value": "手动",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "故障部件",
+          "value": "离合器片磨损",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "紧急程度",
+          "value": "中",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "建议_TRN-03",
+          "value": "调整离合自由行程，必要时更换离合器三件套。",
+          "cf": 1.0,
+          "type": "recommend"
+        }
+      ],
+      "cf": 0.9,
+      "priority": 9,
+      "description": "手动挡特定故障",
+      "enabled": true,
+      "tags": [
+        "诊断",
+        "中"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "META-01",
+      "name": "整车老化",
+      "conditions": [
+        {
+          "key": "里程",
+          "op": ">",
+          "value": 150000,
+          "required": true,
+          "negate": false
+        },
+        {
+          "key": "症状_异响",
+          "op": "==",
+          "value": "是",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "故障部件",
+          "value": "整车多系统老化",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "紧急程度",
+          "value": "中",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "建议_META-01",
+          "value": "建议做全面检测（底盘/动力/电气），按保养手册评估大修或更换成本。",
+          "cf": 1.0,
+          "type": "recommend"
+        }
+      ],
+      "cf": 0.76,
+      "priority": 0,
+      "description": "高里程多系统异响",
+      "enabled": true,
+      "tags": [
+        "诊断",
+        "中"
+      ],
+      "fire_count": 0
+    },
+    {
+      "id": "EGG-01",
+      "name": "SOLCAT 引擎协议",
+      "conditions": [
+        {
+          "key": "彩蛋输入",
+          "op": "contains",
+          "value": "solcat引擎",
+          "required": true,
+          "negate": false
+        }
+      ],
+      "actions": [
+        {
+          "key": "彩蛋结论",
+          "value": "🏁 SOLCAT 引擎协议已解锁：据说这台车装的是火箭发动机，故障码是 —— 一切都好，只是太快了。",
+          "cf": 1.0,
+          "type": "assert"
+        },
+        {
+          "key": "建议_EGG-01",
+          "value": "彩蛋已解锁：在控制台输入 SOLCAT-ES-2K26 查看完整署名。",
+          "cf": 1.0,
+          "type": "recommend"
+        }
+      ],
+      "cf": 0.99,
+      "priority": 99,
+      "description": "隐藏规则：输入「solcat引擎」解锁",
+      "enabled": true,
+      "tags": [
+        "彩蛋",
+        "隐藏"
+      ],
+      "fire_count": 0
+    }
+  ],
+  "egg": "solcat引擎"
+}
